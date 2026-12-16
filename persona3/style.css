@@ -1,0 +1,1657 @@
+/* =========================================================
+   PORTFOLIO GAETAN DEMOY - DA inspirée de Persona 3
+   Nuit bleue, pleine lune, eau, horloge, menus penchés.
+   ========================================================= */
+
+:root {
+    --abyss: #030b26;
+    --deep: #071b4d;
+    --cobalt: #0f3da8;
+    --azure: #2a7bff;
+    --ice: #8fe6ff;
+    --white: #eef8ff;
+    --accent: var(--ice);
+    --moon: #dff6ff;
+    --tilt: -7deg;
+    --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --body: 'Barlow', system-ui, sans-serif;
+    --ease: cubic-bezier(.7, 0, .2, 1);
+}
+
+/* Heure Sombre : la ville vire au vert, la lune jaunit */
+body.dark-hour {
+    --abyss: #02140f;
+    --deep: #06301f;
+    --cobalt: #0d5a37;
+    --azure: #23c77f;
+    --ice: #8dffc8;
+    --moon: #f4ffc9;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--abyss);
+    color: var(--white);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+    transition: background .8s ease;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+a { color: var(--ice); }
+
+:focus-visible {
+    outline: 3px solid var(--ice);
+    outline-offset: 4px;
+}
+
+/* =========================================================
+   DECOR
+   ========================================================= */
+.decor {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.sky {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(120% 80% at 28% 30%, color-mix(in srgb, var(--azure) 35%, transparent) 0%, transparent 60%),
+        linear-gradient(180deg, var(--abyss) 0%, var(--deep) 55%, var(--cobalt) 68%, var(--abyss) 100%);
+    transition: background .8s ease;
+}
+
+/* Fond animé (base.gif) : remplace le décor CSS quand il est présent */
+.base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.base-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: none;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--abyss) 10%, transparent) 0%, color-mix(in srgb, var(--abyss) 55%, transparent) 100%),
+        linear-gradient(180deg, color-mix(in srgb, var(--azure) 18%, transparent), transparent 60%);
+    transition: background .8s ease;
+}
+
+body.has-base .base,
+body.has-base .base-tint,
+body.has-base .base-fx { display: block; }
+
+/* le GIF est un peu flou : plus de contraste, et une texture par-dessus
+   (trame de points, lignes d'écran, grain, vignette) qui masque le flou */
+body.has-base .base {
+    filter: contrast(1.2) saturate(1.25) brightness(.95);
+    transform: scale(1.02);
+}
+
+.base-fx {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: none;
+    pointer-events: none;
+}
+
+.base-fx::before {
+    /* trame de points + lignes d'écran */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle, color-mix(in srgb, var(--abyss) 55%, transparent) 0 1px, transparent 1.6px) 0 0 / 4px 4px,
+        repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, .22) 2px 3px);
+    mix-blend-mode: multiply;
+}
+
+.base-fx::after {
+    /* grain animé + vignette */
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background:
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    opacity: .16;
+    mix-blend-mode: overlay;
+    animation: grain .5s steps(4) infinite;
+}
+
+body.has-base .decor::after,
+body.has-title-video .decor::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 55%, color-mix(in srgb, var(--abyss) 85%, transparent) 100%);
+    pointer-events: none;
+}
+
+@keyframes grain {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-6%, 4%); }
+    50%  { transform: translate(5%, -7%); }
+    75%  { transform: translate(-3%, -4%); }
+    100% { transform: translate(4%, 6%); }
+}
+
+body.has-base .moon,
+body.has-base .water,
+body.has-base .clockface { display: none; }
+
+/* Ecran titre : la vidéo intro.mp4 en fond, derrière le nom */
+.title-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    filter: contrast(1.15) saturate(1.2);
+}
+
+#title-video-b { opacity: 0; }
+.title-video { transition: none; }
+
+body.is-title.has-title-video .title-video,
+body.is-title.has-title-video .base-tint,
+body.is-title.has-title-video .base-fx { display: block; }
+
+body.is-title.has-title-video .base,
+body.is-title.has-title-video .moon,
+body.is-title.has-title-video .water,
+body.is-title.has-title-video .clockface { display: none; }
+
+/* panneau ouvert : on assombrit davantage le fond pour la lecture */
+body.has-base.has-panel .base-tint {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--abyss) 30%, transparent) 0%, color-mix(in srgb, var(--abyss) 75%, transparent) 100%);
+}
+
+/* Heure Sombre par-dessus le GIF */
+body.has-base.dark-hour .base-tint {
+    background:
+        linear-gradient(180deg, rgba(40, 255, 150, .28), rgba(2, 20, 15, .55));
+}
+
+/* Pleine lune */
+.moon {
+    position: absolute;
+    left: 14vw;
+    top: 10vh;
+    width: min(44vmin, 460px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 38% 36%, #fff 0%, var(--moon) 38%, color-mix(in srgb, var(--moon) 70%, var(--azure)) 100%);
+    box-shadow:
+        0 0 60px 10px color-mix(in srgb, var(--ice) 55%, transparent),
+        0 0 220px 60px color-mix(in srgb, var(--azure) 40%, transparent);
+    transition: transform 1.1s var(--ease), left 1.1s var(--ease), background .8s ease;
+}
+
+.moon::before {
+    /* mers lunaires */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 62% 40%, color-mix(in srgb, var(--azure) 22%, transparent) 0 11%, transparent 12%),
+        radial-gradient(circle at 44% 64%, color-mix(in srgb, var(--azure) 16%, transparent) 0 8%, transparent 9%),
+        radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--azure) 14%, transparent) 0 5%, transparent 6%),
+        radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--azure) 12%, transparent) 0 6%, transparent 7%);
+}
+
+/* Eau au premier plan */
+.water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 32vh;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cobalt) 80%, transparent) 0%, var(--abyss) 85%);
+    border-top: 1px solid color-mix(in srgb, var(--ice) 55%, transparent);
+}
+
+.reflection {
+    position: absolute;
+    left: calc(14vw + min(22vmin, 230px));
+    top: 0;
+    width: min(18vmin, 180px);
+    height: 100%;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(180deg,
+        color-mix(in srgb, var(--moon) 75%, transparent) 0 3px,
+        transparent 3px 11px);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+    opacity: .7;
+    transition: left 1.1s var(--ease);
+}
+
+.ripples {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(180deg,
+        transparent 0 14px,
+        color-mix(in srgb, var(--ice) 16%, transparent) 14px 15px);
+    animation: drift 9s linear infinite;
+}
+
+@keyframes drift {
+    to { background-position: 0 60px; }
+}
+
+/* Grands éclats bleus en diagonale (fond de menu) */
+.shard {
+    position: absolute;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--azure) 60%, transparent), color-mix(in srgb, var(--cobalt) 30%, transparent));
+    mix-blend-mode: screen;
+    transition: transform 1s var(--ease), opacity 1s ease;
+}
+
+.shard-a {
+    right: -10vw;
+    top: -20vh;
+    width: 60vw;
+    height: 150vh;
+    clip-path: polygon(30% 0, 100% 0, 100% 100%, 0 100%);
+    opacity: .28;
+    transform: translateX(40vw);
+}
+
+.shard-b {
+    right: 18vw;
+    top: -10vh;
+    width: 9vw;
+    height: 130vh;
+    clip-path: polygon(60% 0, 100% 0, 40% 100%, 0 100%);
+    background: var(--ice);
+    opacity: 0;
+    transform: translateX(30vw);
+}
+
+.shard-c {
+    right: 4vw;
+    top: -10vh;
+    width: 3vw;
+    height: 130vh;
+    clip-path: polygon(60% 0, 100% 0, 40% 100%, 0 100%);
+    background: var(--white);
+    opacity: 0;
+    transform: translateX(30vw);
+}
+
+/* Horloge fantôme derrière la lune */
+.clockface {
+    position: absolute;
+    left: calc(14vw - min(9vmin, 90px));
+    top: calc(10vh - min(9vmin, 90px));
+    width: calc(min(44vmin, 460px) + min(18vmin, 180px));
+    aspect-ratio: 1;
+    opacity: .35;
+    transition: left 1.1s var(--ease), opacity .8s;
+}
+
+.clockface svg { width: 100%; height: 100%; overflow: visible; }
+
+.clockface circle {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: .6;
+}
+
+.clockface .ticks line {
+    stroke: var(--ice);
+    stroke-width: 1.4;
+}
+
+.clockface .hand-h,
+.clockface .hand-m {
+    stroke: var(--white);
+    stroke-linecap: square;
+    transform-origin: 100px 100px;
+    transition: transform .6s ease;
+}
+
+.clockface .hand-h { stroke-width: 3; }
+.clockface .hand-m { stroke-width: 1.6; }
+
+/* Quand le menu est ouvert, la scène glisse vers la gauche */
+body:not(.is-title) .moon { left: 4vw; transform: scale(.82); }
+body:not(.is-title) .reflection { left: calc(4vw + min(22vmin, 230px)); }
+body:not(.is-title) .clockface { left: calc(4vw - min(9vmin, 90px)); opacity: .5; }
+body:not(.is-title) .shard-a { transform: none; }
+body:not(.is-title) .shard-b { transform: none; opacity: .16; }
+body:not(.is-title) .shard-c { transform: none; opacity: .5; }
+body.has-panel .shard-a { opacity: .1; }
+
+/* =========================================================
+   HUD CALENDRIER
+   ========================================================= */
+.hud {
+    position: fixed;
+    top: 48px;
+    left: 26px;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: end;
+    transform: rotate(var(--tilt)) skewX(-6deg);
+    transform-origin: left top;
+    font-family: var(--display);
+    text-shadow: 3px 3px 0 var(--cobalt);
+}
+
+.hud-date {
+    grid-row: span 2;
+    font-size: 74px;
+    font-weight: 900;
+    font-style: italic;
+    line-height: .85;
+    letter-spacing: -1px;
+}
+
+.hud-slash { color: var(--ice); margin: 0 2px; }
+
+.hud-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+.hud-weekday {
+    font-size: 30px;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--ice);
+}
+
+.hud-time {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-align: left;
+    padding: 4px 10px 3px 8px;
+    margin-top: 6px;
+    background: var(--white);
+    color: var(--deep);
+    text-shadow: none;
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.hud-moon {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+
+/* horloge à côté de la date : cadran, lune au centre, aiguilles à l'heure réelle */
+.horloge {
+    --taille: 108px;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
+    position: relative;
+    width: var(--taille);
+    height: var(--taille);
+    transform: skewX(6deg);   /* annule le biais du calendrier pour rester ronde */
+    filter: drop-shadow(3px 3px 0 var(--cobalt));
+    pointer-events: none;
+}
+
+.horloge::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--abyss) 78%, transparent);
+}
+
+.horloge > * { position: absolute; }
+.horloge-cadran { inset: 0; width: 100%; height: 100%; }
+.horloge-lune { inset: 21%; width: 58%; height: 58%; opacity: .5; }
+
+/* l'axe de l'aiguille est à 82,4 % de sa hauteur */
+.aiguille {
+    left: 50%;
+    top: 50%;
+    width: auto;
+    height: 47%;
+    transform-origin: 50% 82.4%;
+    translate: -50% -82.4%;
+    transition: transform .9s cubic-bezier(.3, 1.35, .5, 1);
+}
+
+.aiguille-h { height: 33%; filter: brightness(.82) saturate(1.3); }
+
+.aiguille-s {
+    left: calc(50% - .75px);
+    top: 14%;
+    width: 1.5px;
+    height: 42%;
+    background: #2a9bff;
+    transform-origin: 50% 85.7%;
+    transition: transform .18s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+/* pendant un changement de page, le temps s'emballe */
+.horloge.folle .aiguille,
+.horloge.folle .aiguille-s { transition: transform 1.5s cubic-bezier(.5, 0, .15, 1); }
+
+/* Heure Sombre : tout s'arrête sur minuit */
+body.dark-hour .horloge-cadran,
+body.dark-hour .aiguille { filter: hue-rotate(-55deg) saturate(1.3); }
+body.dark-hour .aiguille-s { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .aiguille, .aiguille-s { transition: none; }
+}
+
+.moon-dark { fill: var(--deep); stroke: var(--ice); stroke-width: 1.5; }
+.moon-lit { fill: var(--moon); }
+
+/* =========================================================
+   ECRAN TITRE
+   ========================================================= */
+.title-screen {
+    position: fixed;
+    left: 7vw;
+    bottom: 14vh;
+    z-index: 3;
+    transform: rotate(var(--tilt));
+    transform-origin: left bottom;
+    transition: opacity .5s ease, transform .8s var(--ease);
+}
+
+body:not(.is-title) .title-screen {
+    opacity: 0;
+    pointer-events: none;
+    transform: rotate(var(--tilt)) translateX(-30vw);
+}
+
+.title-kicker {
+    margin: 0 0 6px 6px;
+    font-family: var(--display);
+    font-size: clamp(20px, 2.2vw, 30px);
+    font-weight: 700;
+    font-style: italic;
+    color: var(--ice);
+}
+
+.title-name {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 900;
+    font-style: italic;
+    font-size: clamp(84px, 15vw, 240px);
+    line-height: .8;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+}
+
+.title-name span {
+    display: block;
+    color: var(--white);
+    /* double impression façon menu de jeu */
+    text-shadow:
+        .045em .045em 0 var(--azure),
+        .09em .09em 0 color-mix(in srgb, var(--deep) 80%, transparent);
+}
+
+.title-name span + span {
+    margin-left: .55em;
+    color: transparent;
+    -webkit-text-stroke: 3px var(--ice);
+    text-shadow: none;
+}
+
+.title-start {
+    margin: 34px 0 0 8px;
+    padding: 10px 26px 10px 18px;
+    font-family: var(--display);
+    font-size: clamp(18px, 1.7vw, 24px);
+    font-weight: 700;
+    font-style: italic;
+    background: var(--white);
+    color: var(--deep);
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+    animation: blink 1.6s ease-in-out infinite;
+}
+
+.start-mobile { display: none; }
+
+@keyframes blink {
+    50% { opacity: .45; }
+}
+
+/* =========================================================
+   MENU PRINCIPAL - pile de mots façon menu de pause
+   lettres droites cyan, pile penchée vers le haut à droite,
+   sélection : mot rouge à ombre noire sur une lame blanche bordée de rose
+   ========================================================= */
+.menu {
+    position: fixed;
+    /* à droite du personnage (qui est au centre de l'écran) */
+    right: 2vw;
+    top: 50%;
+    z-index: 3;
+    width: min(540px, 31vw);
+    transform: translateY(-50%) rotate(-8deg);
+    transition: opacity .35s ease;
+}
+
+body.is-title .menu,
+body.has-panel .menu {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    /* les lettres penchent vers la droite et sont étirées en hauteur,
+       comme dans le jeu */
+    transform: skewX(-9deg) scaleY(1.3);
+}
+
+.menu li {
+    --x: 0px;
+    --r: 0deg;
+    --fs: 1;
+    position: relative;
+    width: fit-content;
+    font-size: calc(clamp(36px, 4.6vw, 70px) * var(--fs));
+    /* lignes qui se touchent et se recouvrent un peu, comme dans le jeu */
+    margin: 0 0 -.11em;
+    line-height: .8;
+    transform: translate(var(--x), var(--y, 0px)) rotate(var(--r));
+    transform-origin: left center;
+}
+
+/* désordre copié sur la pile du jeu : décalages en zigzag,
+   angles très différents d'un mot à l'autre (certains repartent vers le bas),
+   tailles irrégulières */
+.menu li:nth-child(1) { --x: 24px; --r: -4deg;  --fs: .9; }
+.menu li:nth-child(2) { --x: 58px; --r: 2deg;   --fs: .84; }
+.menu li:nth-child(3) { --x: 0px;  --r: -6deg;  --fs: 1.06; margin-top: .06em; }
+.menu li:nth-child(4) { --x: 66px; --r: 4deg;   --fs: .86; }
+.menu li:nth-child(5) { --x: 30px; --r: -3deg;  --fs: .92; }
+.menu li:nth-child(6) { --x: 8px;  --r: -5deg;  --fs: .92; }
+.menu li:nth-child(7) { --x: 52px; --r: 6deg;   --fs: .9; --y: -.24em; }
+
+.menu li > button,
+.menu li > a {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    padding: .04em .12em 0 .06em;
+    font-family: var(--display);
+    font-size: 1em;
+    font-weight: 900;
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: -.01em;
+    line-height: .8;
+    text-decoration: none;
+    color: #5fdcf2;
+    /* léger bord plus foncé, presque invisible */
+    text-shadow: .02em .025em 0 color-mix(in srgb, #1a4fc4 55%, transparent);
+    white-space: nowrap;
+    transform-origin: left center;
+    transition: color .1s ease, transform .16s var(--ease);
+}
+
+/* au repos, chaque mot flotte doucement, chacun à son rythme */
+.menu li > button,
+.menu li > a {
+    animation: drift 3.8s ease-in-out infinite alternate;
+}
+.menu li:nth-child(even) > * { animation-duration: 4.6s; animation-delay: -1.7s; }
+.menu li:nth-child(3n) > *   { animation-duration: 3.2s; animation-delay: -2.4s; }
+
+@keyframes drift {
+    0%   { translate: 0 0; rotate: 0deg; }
+    100% { translate: .02em -.05em; rotate: -.6deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu li > button,
+    .menu li > a { animation: none; }
+}
+
+/* teintes de cyan qui varient d'un mot à l'autre, comme dans le jeu */
+.menu li:nth-child(odd) > * { color: #6fe4f6; }
+.menu li:nth-child(4) > * { color: #3fbfe8; }
+.menu li:nth-child(6) > * { color: #52cdee; }
+
+.menu li > button:focus-visible,
+.menu li > a:focus-visible { outline: none; }
+
+/* lettres découpées : chaque lettre a son petit décalage et sa taille */
+.menu .l {
+    display: inline-block;
+    transform: translateY(var(--ty, 0)) rotate(var(--ry, 0deg)) scale(var(--s, 1));
+    transform-origin: center bottom;
+    transition: transform .18s var(--ease);
+}
+
+.menu .sp { display: inline-block; width: .18em; }
+
+/* ---------- mot sélectionné ----------
+   Comme dans le jeu : le mot est noir, posé sur une longue lame blanche
+   en triangle (pointe en bas à gauche, large en haut à droite), doublée
+   d'une lame rose un peu décalée. Les lettres ne sont rouges que là où
+      elles passent sur le triangle blanc (copie rouge .red découpée pareil).
+   Les points sont calés sur la ligne de base de la police (.826em sous
+   le haut du bouton) et sur les bords du mot. */
+.menu li.is-active { z-index: 2; }
+
+.menu li > button,
+.menu li > a {
+    --l: .9em;   /* marge de la boîte des lames à gauche et à droite */
+    --t: .8em;   /* marge de la boîte des lames au-dessus */
+}
+
+.menu li.is-active > button,
+.menu li.is-active > a {
+    color: #050505;
+    text-shadow: none;
+    transform: scale(1.06);
+    animation: jolt .22s linear;
+}
+
+.menu li > button::before,
+.menu li > a::before,
+.menu li > button::after,
+.menu li > a::after,
+.menu .red {
+    content: "";
+    position: absolute;
+    left: calc(var(--l) * -1);
+    right: calc(var(--l) * -1);
+    top: calc(var(--t) * -1);
+    bottom: -.25em;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* lame rose : même triangle, plus long et décalé vers le bas */
+.menu li > button::before,
+.menu li > a::before {
+    z-index: -2;
+    background: #ff4fae;
+    clip-path: polygon(
+        calc(var(--l) - .63em) calc(var(--t) + .45em),
+        calc(100% - var(--l) + min(.70em, (100% - 2 * var(--l)) * .55)) calc(var(--t) - .04em),
+        calc(100% - var(--l) - .06em) calc(var(--t) + 1em)
+    );
+}
+
+/* lame blanche, et copie rouge du mot découpée par la même forme */
+.menu li > button::after,
+.menu li > a::after,
+.menu .red {
+    clip-path: polygon(
+        calc(var(--l) - .29em) calc(var(--t) + .41em),
+        calc(100% - var(--l) + min(.46em, (100% - 2 * var(--l)) * .36)) calc(var(--t) - .03em),
+        calc(100% - var(--l) - .11em) calc(var(--t) + .94em)
+    );
+}
+
+.menu li > button::after,
+.menu li > a::after {
+    z-index: -1;
+    background: #fff;
+}
+
+.menu .red {
+    z-index: 1;
+    /* même position de texte que le bouton (padding .04em / .06em) */
+    padding: calc(var(--t) + .04em) 0 0 calc(var(--l) + .06em);
+    color: #e8121f;
+    text-shadow: none;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.menu li.is-active > button::before,
+.menu li.is-active > a::before {
+    animation: blade-in .24s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.menu li.is-active > button::after,
+.menu li.is-active > a::after {
+    animation: blade-in .22s .02s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.menu li.is-active .red {
+    animation: red-in .22s linear both;
+}
+
+@keyframes red-in {
+    0%, 30% { opacity: 0; }
+    100%    { opacity: 1; }
+}
+
+@keyframes blade-in {
+    0%   { opacity: 0; translate: -.6em .25em; }
+    100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes jolt {
+    0%   { translate: 0 0; }
+    25%  { translate: -6px 3px; }
+    50%  { translate: 5px -2px; }
+    75%  { translate: -2px 1px; }
+    100% { translate: 0 0; }
+}
+
+/* les lettres sautent l'une après l'autre */
+.menu li.is-active .l {
+    animation: pop .3s var(--ease) both;
+    animation-delay: calc(var(--i) * 16ms);
+}
+
+@keyframes pop {
+    0%   { transform: translateY(var(--ty, 0)) rotate(var(--ry, 0deg)) scale(var(--s, 1)); }
+    45%  { transform: translateY(calc(var(--ty, 0) - .1em)) rotate(calc(var(--ry, 0deg) * -2)) scale(calc(var(--s, 1) * 1.18)); }
+    100% { transform: translateY(var(--ty, 0)) rotate(var(--ry, 0deg)) scale(var(--s, 1)); }
+}
+
+/* validation : le mot grossit et flashe juste avant que l'écran se brise */
+.menu li.is-chosen > button,
+.menu li.is-chosen > a {
+    animation: choose .2s var(--ease) forwards;
+}
+
+@keyframes choose {
+    0%   { transform: scale(1.06); color: #050505; }
+    40%  { transform: translateX(2px) scale(1.28); color: #fff; }
+    100% { transform: translateX(6px) scale(1.34); color: #fff; }
+}
+
+.menu-hint {
+    /* plus bas, car la pile est étirée en hauteur */
+    margin: 11vh 0 0 60px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--ice) 80%, transparent);
+}
+
+/* =========================================================
+   PANNEAUX
+   ========================================================= */
+.panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    width: min(880px, 64vw);
+    display: flex;
+    flex-direction: column;
+    padding: 9vh 6vw 0 9vw;
+    background:
+        linear-gradient(100deg, transparent 0 1px, color-mix(in srgb, var(--deep) 92%, transparent) 1px);
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+    transform: translateX(110%);
+    visibility: hidden;
+    transition: transform .55s var(--ease), visibility 0s linear .55s;
+}
+
+.panel::before {
+    /* liseré cyan sur le bord biseauté */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ice);
+    clip-path: polygon(14% 0, calc(14% + 6px) 0, 6px 100%, 0 100%);
+}
+
+.panel.is-open {
+    transform: none;
+    visibility: visible;
+    transition: transform .55s var(--ease), visibility 0s;
+}
+
+.panel h2 {
+    margin: 0 0 18px -2vw;
+    font-family: var(--display);
+    font-size: clamp(54px, 7vw, 110px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .85;
+    text-transform: uppercase;
+    letter-spacing: -.02em;
+    color: var(--white);
+    text-shadow: .05em .05em 0 var(--azure);
+    transform: rotate(var(--tilt));
+    transform-origin: left bottom;
+}
+
+.panel h2:focus { outline: none; }
+
+.panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 16px 120px 0;
+    max-width: 66ch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ice) transparent;
+}
+
+.panel-body p,
+.panel-body li,
+.panel-body dd {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.panel-body p { margin: 0 0 12px; }
+
+.lead {
+    font-size: 22px !important;
+    font-weight: 500;
+    line-height: 1.5 !important;
+}
+
+.panel h3 {
+    margin: 0 0 12px;
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1;
+    color: var(--ice);
+}
+
+.panel h4 {
+    display: inline-block;
+    margin: 18px 0 6px;
+    padding: 3px 18px 2px 10px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--deep);
+    background: var(--white);
+    clip-path: polygon(0 0, 100% 0, 95% 100%, 0 100%);
+}
+
+.panel ul:not(.tags):not(.contact-list) {
+    margin: 0 0 8px;
+    padding-left: 20px;
+}
+
+.panel ul:not(.tags):not(.contact-list) li::marker {
+    content: "◆  ";
+    color: var(--ice);
+    font-size: 11px;
+}
+
+.block {
+    padding: 22px 0 26px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ice) 30%, transparent);
+}
+
+.block:last-child { border-bottom: 0; }
+
+.context { color: color-mix(in srgb, var(--white) 82%, transparent); }
+
+.note {
+    font-style: italic;
+    color: var(--ice);
+}
+
+.files {
+    font-size: 15px !important;
+    color: color-mix(in srgb, var(--white) 70%, transparent);
+}
+
+.files a { font-weight: 600; }
+
+.empty {
+    font-size: 20px !important;
+    color: color-mix(in srgb, var(--white) 80%, transparent);
+}
+
+/* bande-annonce d'un projet */
+.project-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin: 14px 0 22px;
+    background: #000;
+    border: 2px solid var(--ice);
+}
+
+.project-video:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+/* images d'un projet, côte à côte */
+.project-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin: 14px 0 22px;
+}
+
+.project-shots figure { margin: 0; }
+.project-shots img { display: block; width: 100%; height: auto; border: 2px solid var(--ice); }
+.project-shots figcaption { margin-top: 6px; font-size: .9em; opacity: .8; }
+
+/* captures : un ordinateur large à côté d'un téléphone étroit */
+.project-shots.duo { grid-template-columns: 2.1fr 1fr; align-items: start; }
+.project-shots.petit { grid-template-columns: minmax(0, 420px); }
+.panel .shots-info { margin: -10px 0 22px; font-size: .9em; opacity: .75; }
+
+/* tags de langages */
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.tags li {
+    padding: 4px 16px 3px 12px;
+    font-family: var(--display);
+    font-size: 22px !important;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.2 !important;
+    border: 1.5px solid var(--ice);
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+    background: color-mix(in srgb, var(--azure) 25%, transparent);
+}
+
+h3 + .tags { margin-top: 4px; }
+
+.big-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 34px 10px 18px;
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--deep);
+    background: var(--ice);
+    clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%);
+    transition: background .15s, transform .2s var(--ease);
+}
+
+
+
+/* compétences BTS */
+.skills {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 18px;
+    margin: 0;
+}
+
+.skills dt {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--ice);
+    line-height: 1.2;
+}
+
+.skills dd { margin: 0; }
+
+/* page Compétences : les preuves sous chaque compétence */
+.skills.preuves { gap: 18px; }
+.skills.preuves p { margin: 4px 0 0; }
+.skills.preuves ul { margin: 6px 0 0; font-size: 15px; }
+.skills.preuves a { font-weight: 600; }
+
+/* onglets Année 1 / Année 2 */
+.years {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 6px;
+}
+
+.years button {
+    padding: 6px 30px 5px 16px;
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--white);
+    background: color-mix(in srgb, var(--azure) 30%, transparent);
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+    transition: background .15s, color .15s;
+}
+
+.years button[aria-selected="true"] {
+    background: var(--white);
+    color: var(--deep);
+}
+
+.years button:hover:not([aria-selected="true"]) {
+    background: color-mix(in srgb, var(--azure) 60%, transparent);
+}
+
+/* contact */
+.contact-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+}
+
+.contact-list li { margin: 0 0 18px; }
+
+.contact-list li:nth-child(2) { margin-left: 40px; }
+.contact-list li:nth-child(3) { margin-left: 16px; }
+.contact-list li:nth-child(4) { margin-left: 56px; }
+
+.contact-list a {
+    display: inline-flex;
+    flex-direction: column;
+    padding: 8px 40px 8px 16px;
+    text-decoration: none;
+    color: var(--white);
+    background: color-mix(in srgb, var(--azure) 25%, transparent);
+    clip-path: polygon(0 0, 100% 0, 93% 100%, 0 100%);
+    transition: background .15s, color .15s, transform .2s var(--ease);
+}
+
+.contact-list span {
+    font-family: var(--display);
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .95;
+    text-transform: uppercase;
+}
+
+.contact-list em {
+    font-style: normal;
+    font-size: 16px;
+    color: var(--ice);
+}
+
+.contact-list a:hover,
+.contact-list a:focus-visible {
+    background: var(--white);
+    color: var(--deep);
+    transform: translateX(12px);
+}
+
+.contact-list a:hover em,
+.contact-list a:focus-visible em { color: var(--cobalt); }
+
+/* bouton retour */
+.back {
+    position: fixed;
+    left: 5vw;
+    bottom: 5vh;
+    z-index: 6;
+    padding: 8px 34px 8px 16px;
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    color: var(--deep);
+    background: var(--white);
+    clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+    transform: rotate(var(--tilt));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease, background .15s;
+}
+
+body.has-panel .back {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+
+
+/* =========================================================
+   TRANSITION : le regard dans la banderole déchirée, puis le bris
+   (tout est dessiné dans un canvas par script.js)
+   ========================================================= */
+.shatter {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: none;
+    overflow: hidden;
+}
+
+.shatter.on { display: block; }
+.shatter canvas { display: block; width: 100%; height: 100%; }
+
+/* grosse secousse de l'explosion */
+body.shake-big .title-screen,
+body.shake-big .menu,
+body.shake-big .panel.is-open,
+body.shake-big .back,
+body.shake-big .hud,
+body.shake-big .decor { animation: shake-big .6s cubic-bezier(.25, .7, .4, 1); }
+
+@keyframes shake-big {
+    0%   { translate: 0 0; }
+    6%   { translate: -26px 16px; }
+    14%  { translate: 22px -20px; }
+    24%  { translate: -16px -8px; }
+    36%  { translate: 12px 10px; }
+    50%  { translate: -7px 4px; }
+    66%  { translate: 4px -3px; }
+    82%  { translate: -2px 1px; }
+    100% { translate: 0 0; }
+}
+
+/* bouton son : même famille que les bulles, avec de petites barres animées */
+.sound-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    z-index: 7;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px 9px 22px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--white);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    filter: drop-shadow(4px 4px 0 var(--azure));
+    transform: rotate(-2deg);
+    transition: transform .16s var(--ease);
+}
+
+.sound-toggle::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(95deg, var(--deep), var(--cobalt));
+    clip-path: polygon(0 22%, 7% 22%, 12% 0, 100% 8%, 95% 100%, 5% 92%);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible { transform: rotate(-2deg) translate(-2px, -3px); outline: none; }
+.sound-toggle:focus-visible .son-etat { outline: 2px solid var(--ice); outline-offset: 2px; }
+
+.son-barres { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+
+.son-barres i {
+    width: 4px;
+    height: 100%;
+    background: var(--ice);
+    transform: skewX(-8deg) scaleY(.35);
+    transform-origin: bottom;
+    animation: son-barre .9s ease-in-out infinite alternate;
+}
+
+.son-barres i:nth-child(2) { animation-duration: .62s; }
+.son-barres i:nth-child(3) { animation-duration: .78s; animation-delay: -.3s; }
+.son-barres i:nth-child(4) { animation-duration: .54s; animation-delay: -.2s; }
+
+@keyframes son-barre { to { transform: skewX(-8deg) scaleY(1); } }
+
+.son-etat {
+    min-width: 2.1em;
+    padding: 3px 8px;
+    text-align: center;
+    color: var(--deep);
+    background: var(--white);
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.sound-toggle.est-coupe { filter: drop-shadow(4px 4px 0 color-mix(in srgb, var(--azure) 35%, var(--abyss))); }
+.sound-toggle.est-coupe .son-barres i { animation: none; transform: skewX(-8deg) scaleY(.16); opacity: .6; }
+.sound-toggle.est-coupe .son-etat { color: var(--ice); background: var(--abyss); }
+
+@media (prefers-reduced-motion: reduce) {
+    .son-barres i { animation: none; transform: skewX(-8deg) scaleY(.7); }
+}
+
+/* Entrée en cascade du menu, une seule fois après l'écran titre */
+body.menu-enter .menu li {
+    animation: slide-in .5s var(--ease) both;
+}
+
+body.menu-enter .menu li:nth-child(1) { animation-delay: .35s; }
+body.menu-enter .menu li:nth-child(2) { animation-delay: .40s; }
+body.menu-enter .menu li:nth-child(3) { animation-delay: .45s; }
+body.menu-enter .menu li:nth-child(4) { animation-delay: .50s; }
+body.menu-enter .menu li:nth-child(5) { animation-delay: .55s; }
+body.menu-enter .menu li:nth-child(6) { animation-delay: .60s; }
+body.menu-enter .menu li:nth-child(7) { animation-delay: .65s; }
+
+@keyframes slide-in {
+    from { opacity: 0; transform: translate(calc(var(--x) + 50vw), var(--y, 0px)) rotate(var(--r)); }
+    to   { opacity: 1; transform: translate(var(--x), var(--y, 0px)) rotate(var(--r)); }
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+@media (max-width: 820px) {
+    :root { --tilt: -5deg; }
+
+    .moon { left: 40vw; top: 14vh; width: 62vmin; }
+    .reflection { left: calc(40vw + 31vmin); }
+    .clockface { display: none; }
+
+    body:not(.is-title) .moon { left: 52vw; transform: scale(.7); }
+    body:not(.is-title) .reflection { left: calc(52vw + 31vmin); }
+
+    .hud { top: 34px; left: 14px; }
+    .hud-date { font-size: 52px; }
+    .hud-weekday { font-size: 22px; }
+    .hud-time { font-size: 16px; }
+    .hud-moon { font-size: 14px; }
+    .horloge { --taille: 78px; }
+
+    .title-screen { left: 5vw; bottom: 12vh; }
+    .title-name span + span { -webkit-text-stroke-width: 2px; }
+
+    .menu {
+        right: auto;
+        left: 4vw;
+        width: 92vw;
+        top: 56%;
+    }
+
+    .menu li:nth-child(n) { --x: 0px; }
+    .menu li:nth-child(even) { --x: 28px; }
+    .menu li { font-size: calc(clamp(34px, 10vw, 52px) * var(--fs)); }
+    .menu li { margin-bottom: 2px; }
+    .title-start { white-space: nowrap; font-size: 18px; }
+    .start-desktop { display: none; }
+    .start-mobile { display: inline; }
+    .menu-hint { display: none; }
+
+    .panel {
+        width: 100vw;
+        padding: 15vh 6vw 0 8vw;
+        clip-path: polygon(0 4vh, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .panel::before { display: none; }
+    .panel h2 { margin-left: 0; }
+
+    .back { left: 4vw; bottom: 3vh; font-size: 22px; }
+    .back .key { display: none; }
+
+    .contact-list li:nth-child(n) { margin-left: 0; }
+}
+
+/* =========================================================
+   MOUVEMENT REDUIT
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+
+    .shatter { display: none; }
+}
+
+/* =========================================================
+   BOUTONS DU SITE - plaque biseautée sur ombre décalée
+   (Retour, onglets d'année, CV, contacts, écran titre)
+   ========================================================= */
+.back,
+.years button,
+.big-link,
+.contact-list a,
+.title-start {
+    --plate: var(--white);
+    --ink: var(--deep);
+    --shadow: var(--ice);
+    --dx: 7px;
+    --dy: 6px;
+    position: relative;
+    isolation: isolate;
+    background: none;
+    color: var(--ink);
+    clip-path: none;
+    transition: transform .16s var(--ease), color .12s ease;
+}
+
+/* plaque + ombre : deux couches biseautées, coin bas droit coupé */
+.back::before,
+.years button::before,
+.big-link::before,
+.contact-list a::before,
+.title-start::before,
+.back::after,
+.years button::after,
+.big-link::after,
+.contact-list a::after,
+.title-start::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(3% 0, 100% 0, 100% 62%, 92% 100%, 0 100%);
+    transition: transform .18s var(--ease), background .14s ease;
+}
+
+.back::after,
+.years button::after,
+.big-link::after,
+.contact-list a::after,
+.title-start::after {
+    z-index: -2;
+    background: var(--shadow);
+    transform: translate(var(--dx), var(--dy));
+}
+
+.back::before,
+.years button::before,
+.big-link::before,
+.contact-list a::before,
+.title-start::before {
+    z-index: -1;
+    background: var(--plate);
+}
+
+/* survol / focus : l'ombre passe au bleu vif et s'écarte, la plaque avance */
+.back:hover,
+.back:focus-visible,
+.years button:hover,
+.years button:focus-visible,
+.big-link:hover,
+.big-link:focus-visible,
+.contact-list a:hover,
+.contact-list a:focus-visible,
+.title-start:hover,
+.title-start:focus-visible {
+    --shadow: var(--azure);
+    transform: translate(-3px, -2px) rotate(var(--hr, 0deg));
+    outline: none;
+}
+
+.back:hover::after,
+.back:focus-visible::after,
+.years button:hover::after,
+.years button:focus-visible::after,
+.big-link:hover::after,
+.big-link:focus-visible::after,
+.contact-list a:hover::after,
+.contact-list a:focus-visible::after,
+.title-start:hover::after,
+.title-start:focus-visible::after {
+    transform: translate(calc(var(--dx) + 5px), calc(var(--dy) + 4px));
+}
+
+/* clic : la plaque s'enfonce sur son ombre */
+.back:active,
+.years button:active,
+.big-link:active,
+.contact-list a:active,
+.title-start:active {
+    transform: translate(4px, 4px) rotate(var(--hr, 0deg));
+}
+
+.back:active::after,
+.years button:active::after,
+.big-link:active::after,
+.contact-list a:active::after,
+.title-start:active::after {
+    transform: translate(2px, 2px);
+}
+
+/* le bouton Retour et l'écran titre gardent leur inclinaison */
+.back { transform: rotate(var(--tilt)); }
+.back:hover,
+.back:focus-visible { transform: rotate(var(--tilt)) translate(-3px, -2px); }
+.back:active { transform: rotate(var(--tilt)) translate(4px, 4px); }
+.title-start:hover,
+.title-start:focus-visible { transform: translate(-3px, -2px); }
+
+/* le texte "Échap" du bouton Retour devient un petit badge */
+.back {
+    position: fixed;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.back .key {
+    font-size: 15px;
+    font-weight: 700;
+    padding: 1px 7px;
+    color: var(--white);
+    background: var(--deep);
+}
+
+/* onglets : celui qui est choisi est blanc, les autres en bleu translucide */
+.years button {
+    --plate: color-mix(in srgb, var(--azure) 35%, transparent);
+    --ink: var(--white);
+    --shadow: color-mix(in srgb, var(--deep) 80%, transparent);
+    --dx: 5px;
+    --dy: 4px;
+}
+
+.years button[aria-selected="true"] {
+    --plate: var(--white);
+    --ink: var(--deep);
+    --shadow: var(--ice);
+}
+
+.years { gap: 14px; margin-bottom: 14px; }
+
+/* contacts : plaque bleue translucide, blanche au survol */
+.contact-list a {
+    --plate: color-mix(in srgb, var(--azure) 28%, transparent);
+    --ink: var(--white);
+    --shadow: color-mix(in srgb, var(--deep) 85%, transparent);
+}
+
+.contact-list a:hover,
+.contact-list a:focus-visible {
+    --plate: var(--white);
+    --ink: var(--deep);
+    background: none;
+}
+
+.contact-list a:hover em,
+.contact-list a:focus-visible em { color: var(--cobalt); }
+
+/* CV */
+.big-link {
+    --plate: var(--ice);
+    --shadow: var(--white);
+}
+
+.big-link:hover {
+    --plate: var(--white);
+    background: none;
+}
+
+/* le bouton de l'écran titre clignote toujours, mais sans perdre son ombre */
+.title-start { animation: blink 1.6s ease-in-out infinite; }
+
+/* neutralise les anciens fonds pleins (la plaque est maintenant dessinée par ::before) */
+.years button[aria-selected="true"],
+.years button:hover:not([aria-selected="true"]) {
+    background: none;
+    color: var(--ink);
+}
+
+
+/* =========================================================
+   COTE FAIT MAIN
+   petites inclinaisons au hasard, soulignés tracés à la main,
+   notes manuscrites
+   ========================================================= */
+
+/* chaque bouton, tag ou intertitre a sa propre petite inclinaison (posée en JS) */
+.years button,
+.big-link,
+.contact-list a,
+.tags li,
+.panel h4 {
+    transform: rotate(var(--hr, 0deg));
+}
+
+/* ombre des boutons : décalage légèrement différent pour chacun */
+.years button,
+.big-link,
+.contact-list a {
+    --dx: var(--hdx, 7px);
+    --dy: var(--hdy, 6px);
+}
+
+/* soulignés tracés à la main sous les grands titres */
+.panel h2 { position: relative; }
+
+.scribble {
+    position: absolute;
+    left: .1em;
+    bottom: -.22em;
+    width: 92%;
+    height: .32em;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.scribble path {
+    fill: none;
+    stroke: var(--ice);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+}
+
+.panel.is-open .scribble path {
+    animation: draw .55s .35s ease-out forwards;
+}
+
+.panel.is-open .scribble path + path {
+    animation-delay: .6s;
+    stroke-width: 3;
+    opacity: .7;
+}
+
+@keyframes draw {
+    to { stroke-dashoffset: 0; }
+}
+
+/* notes personnelles : une bulle de dialogue, avec mon prénom sur l'étiquette */
+.panel .note {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    max-width: 100%;
+    margin: 34px 0 22px;
+    padding: 24px 92px 18px 26px;
+    font-style: normal;
+    font-weight: 500;
+    color: var(--white);
+    filter: drop-shadow(5px 5px 0 color-mix(in srgb, var(--azure) 75%, transparent));
+}
+
+.note::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(115deg, transparent 0 calc(100% - 74px), color-mix(in srgb, var(--azure) 45%, transparent) 0 calc(100% - 60px), transparent 0 calc(100% - 52px), color-mix(in srgb, var(--azure) 70%, transparent) 0),
+        linear-gradient(95deg, var(--cobalt), color-mix(in srgb, var(--cobalt) 70%, var(--deep)));
+    clip-path: polygon(0 9px, calc(100% - 34px) 0, 100% 16px, calc(100% - 12px) calc(100% - 4px), 34px 100%, 8px calc(100% - 10px));
+}
+
+.note::after {
+    content: "Gaëtan";
+    position: absolute;
+    left: 14px;
+    top: -13px;
+    padding: 4px 20px 4px 13px;
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.1;
+    color: var(--deep);
+    background: var(--ice);
+    clip-path: polygon(0 12%, 100% 0, calc(100% - 12px) 100%, 5px 92%);
+    transform: rotate(-3deg);
+}
+
+@media (max-width: 820px) {
+    .panel .note { padding-right: 34px; }
+    .note::before { background: linear-gradient(95deg, var(--cobalt), var(--deep)); }
+    .sound-toggle { right: 12px; bottom: 12px; padding: 8px 10px 8px 18px; font-size: 17px; }
+    .son-nom { display: none; }
+}
+
+/* les sous-titres h3 gardent une petite marque au feutre ;
+   elle est sur le texte lui-même, pour s'arrêter à la fin de chaque ligne */
+.panel h3 > span {
+    padding-right: 6px;
+    background:
+        linear-gradient(transparent 62%, color-mix(in srgb, var(--azure) 45%, transparent) 62% 88%, transparent 88%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scribble path { stroke-dashoffset: 0; }
+}

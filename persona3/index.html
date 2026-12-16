@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio - Gaëtan Demoy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;0,900;1,600;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="style.css" rel="stylesheet" />
+</head>
+<body class="is-title">
+
+    <!-- ===== DECOR : ciel, lune, eau, éclats ===== -->
+    <div class="decor" aria-hidden="true">
+        <div class="sky"></div>
+        <!-- Fond de tous les écrans : assets/image/base.mp4
+             (base.gif ralenti 2,5x avec un fondu fin/début pour une boucle invisible).
+             Si base.mp4 manque, le site reprend base.gif. -->
+        <video class="base" id="base" src="../assets/image/base.mp4" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video>
+        <!-- Fond de l'écran titre (derrière ton nom) : assets/image/intro.mp4 -->
+        <video class="title-video" id="title-video" src="../assets/image/intro.mp4" muted playsinline preload="auto" disablepictureinpicture></video>
+        <!-- Boucle où le personnage flotte (fondu fin/début déjà intégré) -->
+        <video class="title-video" id="title-video-b" src="../assets/image/intro_boucle.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video>
+        <div class="base-tint"></div>
+        <div class="base-fx"></div>
+        <div class="moon"><div class="moon-glow"></div></div>
+        <div class="water">
+            <div class="reflection"></div>
+            <div class="ripples"></div>
+        </div>
+        <div class="shard shard-a"></div>
+        <div class="shard shard-b"></div>
+        <div class="shard shard-c"></div>
+        <div class="clockface">
+            <svg viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="96" />
+                <circle cx="100" cy="100" r="78" />
+                <g class="ticks"></g>
+                <line class="hand-h" x1="100" y1="100" x2="100" y2="52" />
+                <line class="hand-m" x1="100" y1="100" x2="100" y2="30" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- ===== HUD CALENDRIER (coin haut gauche) ===== -->
+    <header class="hud">
+        <div class="hud-date">
+            <span class="hud-month" id="hud-month">12</span><span class="hud-slash">/</span><span class="hud-day" id="hud-day">10</span>
+        </div>
+        <div class="hud-meta">
+            <span class="hud-weekday" id="hud-weekday">Jeu.</span>
+            <button class="hud-time" id="hud-time" type="button" title="Basculer l'Heure Sombre">Après-midi</button>
+        </div>
+        <div class="hud-moon" title="Phase de la lune ce soir">
+            <span id="moon-label">Lune</span>
+        </div>
+        <!-- Horloge : la vraie phase de la lune au centre, l'heure réelle autour -->
+        <div class="horloge" id="horloge" aria-hidden="true">
+            <svg class="horloge-lune" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="16" class="moon-dark" />
+                <path id="moon-lit" class="moon-lit" d="" />
+            </svg>
+            <img class="horloge-cadran" src="../assets/image/horloge_cadran.png" alt="">
+            <img class="aiguille aiguille-h" src="../assets/image/horloge_aiguille.png" alt="">
+            <img class="aiguille aiguille-m" src="../assets/image/horloge_aiguille.png" alt="">
+            <i class="aiguille-s"></i>
+        </div>
+    </header>
+
+    <!-- ===== ECRAN TITRE ===== -->
+    <main>
+        <section class="title-screen" id="title-screen">
+            <p class="title-kicker">Portfolio BTS SIO</p>
+            <h1 class="title-name">
+                <span>Gaëtan</span>
+                <span>Demoy</span>
+            </h1>
+            <button class="title-start" id="title-start" type="button">
+                <span class="start-desktop">Appuie sur Entrée ou clique pour commencer</span>
+                <span class="start-mobile">Touche l'écran pour commencer</span>
+            </button>
+        </section>
+
+        <!-- ===== MENU PRINCIPAL ===== -->
+        <nav class="menu" id="menu" aria-label="Menu principal">
+            <ul>
+                <li><button type="button" data-target="about">À propos de moi</button></li>
+                <li><button type="button" data-target="stage">Stage</button></li>
+                <li><button type="button" data-target="projets">Projets</button></li>
+                <li><button type="button" data-target="veille">Veille</button></li>
+                <li><button type="button" data-target="ap">Ateliers pro</button></li>
+                <li><button type="button" data-target="competences">Compétences</button></li>
+                <li><button type="button" data-target="contact">Contact</button></li>
+            </ul>
+            <p class="menu-hint">↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour revenir</p>
+        </nav>
+
+        <!-- ===== PANNEAUX ===== -->
+
+        <!-- A PROPOS -->
+        <section class="panel" id="about" aria-labelledby="about-h">
+            <h2 id="about-h">À propos de moi</h2>
+            <div class="panel-body">
+                <p class="lead">Salut, moi c'est Gaëtan. Je suis en BTS SIO, et les jeux vidéo, c'est ce qui m'a donné envie de coder. Mon objectif : en faire mon métier.</p>
+                <p>Ce portfolio regroupe ce que j'ai construit pendant ma formation : mon stage, mes ateliers pro et les outils avec lesquels je suis à l'aise.</p>
+                <h3><span>Où je veux aller</span></h3>
+                <p>Devenir développeur de jeux vidéo, et en particulier rejoindre Ankama, le studio de Dofus et de Wakfu. C'est pour ça que je travaille sur Nocturne, un jeu tactique au tour par tour sous Unity.</p>
+                <h3><span>Les langages que j'utilise</span></h3>
+                <ul class="tags">
+                    <li>C#</li><li>C++</li><li>Python</li><li>HTML</li><li>CSS</li><li>PHP</li><li>JavaScript</li>
+                </ul>
+                <h3><span>Les moteurs sur lesquels je bricole</span></h3>
+                <ul class="tags">
+                    <li>Godot</li><li>Unity</li>
+                </ul>
+                <a class="big-link" href="../assets/image/CV professionnel gris simple.pdf" target="_blank" rel="noopener">Ouvrir mon CV</a>
+            </div>
+        </section>
+
+        <!-- STAGE -->
+        <section class="panel" id="stage" aria-labelledby="stage-h">
+            <h2 id="stage-h">Stage</h2>
+            <div class="years" role="tablist" aria-label="Année de stage">
+                <button type="button" role="tab" aria-selected="true" data-year="1">Année 1</button>
+                <button type="button" role="tab" aria-selected="false" data-year="2">Année 2</button>
+            </div>
+            <div class="panel-body">
+                <div class="year-content" data-year="1">
+                    <article class="block">
+                        <h3><span>Mon stage chez Marché Yayla</span></h3>
+                        <p class="context">Marché Yayla, c'est une épicerie de Garges-lès-Gonesse (Val-d'Oise), au 5 rue Louison Bobet, spécialisée dans les produits turcs, orientaux et des Balkans. Elle est ouverte 7 jours sur 7, avec épicerie, fruits et légumes frais, boulangerie artisanale et boucherie halal.</p>
+                        <p><strong>Ma mission :</strong> le magasin n'existait pas du tout sur internet. J'ai créé son site vitrine, avec le catalogue, les promotions et les actualités, que le gérant peut mettre à jour lui-même depuis un espace d'administration sécurisé.</p>
+                        <p class="note">J'ai tout fait seul, de A à Z.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Comment je m'y suis pris</span></h3>
+                        <h4>Le site vitrine</h4>
+                        <ul>
+                            <li>Les produits et les promos s'affichent directement depuis la base de données</li>
+                            <li>On peut filtrer par catégorie et chercher un produit en temps réel</li>
+                            <li>Les actualités défilent dans un carrousel en haut de la page</li>
+                            <li>Le site s'adapte au téléphone comme à l'ordinateur, grâce à Bootstrap 5</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="https://web.bts-malraux72.net/~gaetan.demoy/STAGE/source/php/index.php" target="_blank" rel="noopener">index.php</a>, <a href="https://www.canva.com/design/DAHJ_4t1RUs/sCkNLv7Mux86bkeH49K7RA/edit" target="_blank" rel="noopener">Maquettes</a></p>
+                        <div class="project-shots duo">
+                            <figure><a href="../assets/image/preuves/yayla_ordinateur.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/yayla_ordinateur.jpg" width="1600" height="1514" loading="lazy" alt="Page d'accueil du site Marché Yayla sur ordinateur, avec le catalogue et les promotions"></a><figcaption>Sur ordinateur</figcaption></figure>
+                            <figure><a href="../assets/image/preuves/yayla_telephone.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/yayla_telephone.jpg" width="780" height="1400" loading="lazy" alt="Catalogue du site Marché Yayla sur téléphone, sur deux colonnes"></a><figcaption>Sur téléphone</figcaption></figure>
+                        </div>
+                        <p class="shots-info">Captures faites sur une copie du site, avec des produits d'exemple.</p>
+
+                        <h4>L'espace d'administration</h4>
+                        <ul>
+                            <li>Un espace réservé au gérant pour gérer les produits, les catégories, les promos et les actus</li>
+                            <li>Il peut ajouter, modifier ou supprimer du contenu sans jamais toucher au code</li>
+                            <li>Chaque section a sa barre de recherche avec liste déroulante</li>
+                            <li>Il peut mettre une photo sur chaque produit et chaque actualité</li>
+                        </ul>
+                        <p class="files">Fichier : <a href="https://web.bts-malraux72.net/~gaetan.demoy/STAGE/source/php/admin.php" target="_blank" rel="noopener">admin.php</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/yayla_admin.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/yayla_admin.jpg" width="1600" height="800" loading="lazy" alt="Liste des produits dans l'administration, avec les boutons Modifier et Supprimer"></a><figcaption>La liste des produits</figcaption></figure>
+                        </div>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/yayla_modifier.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/yayla_modifier.jpg" width="1600" height="950" loading="lazy" alt="Fenêtre Modifier un produit avec le nom, le prix, l'unité, la catégorie et la photo"></a><figcaption>Modifier un produit, sans toucher au code</figcaption></figure>
+                        </div>
+
+                        <h4>La connexion sécurisée</h4>
+                        <ul>
+                            <li>Connexion par identifiant et mot de passe chiffré</li>
+                            <li>Après 5 essais ratés, le compte se bloque pendant 15 minutes</li>
+                            <li>Les formulaires sont protégés contre les attaques</li>
+                            <li>À la déconnexion, la session est entièrement détruite</li>
+                        </ul>
+                        <div class="project-shots petit">
+                            <figure><a href="../assets/image/preuves/yayla_blocage.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/yayla_blocage.jpg" width="800" height="600" loading="lazy" alt="Page de connexion avec le message : Trop de tentatives. Compte verrouillé 15 minutes."></a><figcaption>Le blocage après 5 essais ratés</figcaption></figure>
+                        </div>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Avec quelles contraintes</span></h3>
+                        <h4>Techniques</h4>
+                        <ul>
+                            <li>Il n'y avait rien au départ, tout était à créer</li>
+                            <li>Le site devait marcher sur mobile, parce que les clients le consultent surtout sur leur téléphone</li>
+                            <li>Je devais sécuriser les accès moi-même, sans prestataire extérieur</li>
+                        </ul>
+                        <h4>Économiques</h4>
+                        <ul>
+                            <li>Budget zéro : uniquement des outils open source et gratuits</li>
+                        </ul>
+                        <h4>Humaines</h4>
+                        <ul>
+                            <li>Le gérant n'est pas informaticien, donc l'administration devait être simple à prendre en main</li>
+                            <li>J'étais en totale autonomie, sans équipe ni référent technique sur place</li>
+                        </ul>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Mes choix techniques</span></h3>
+                        <h4>Base de données</h4>
+                        <ul>
+                            <li><strong>SQLite retenu</strong> face à MySQL&nbsp;: toute la base tient dans un seul fichier, sans serveur de base de données à installer ni à configurer</li>
+                            <li>Le site est surtout consulté et seul le gérant le modifie, donc SQLite suffit largement</li>
+                            <li>Sa limite&nbsp;: une seule écriture à la fois. Si plusieurs personnes devaient modifier le site en même temps, je passerais à MySQL</li>
+                        </ul>
+                        <h4>Langage back-end</h4>
+                        <ul>
+                            <li><strong>PHP, sans hésiter :</strong> je le connaissais déjà en cours, l'hébergement le gère nativement, et il est adapté à un projet de cette taille</li>
+                            <li>Aucune configuration serveur en plus à prévoir</li>
+                        </ul>
+                        <h4>Front-end</h4>
+                        <ul>
+                            <li><strong>PHP, HTML, CSS et Bootstrap 5 :</strong> je les utilisais déjà en cours, et Bootstrap m'a permis d'avoir vite un site adapté au mobile</li>
+                        </ul>
+                        <h4>Hébergement</h4>
+                        <ul>
+                            <li><strong>Le serveur pédagogique du BTS Malraux</strong>, pour développer et pour la démo finale</li>
+                            <li>J'ai mis les fichiers en ligne par FTP</li>
+                        </ul>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Ce que j'en retiens</span></h3>
+                        <p>C'était mon premier vrai projet web mené du début à la fin, de la discussion sur les besoins jusqu'à la mise en ligne. Comme j'étais seul, j'ai dû bien m'organiser et me débrouiller face aux problèmes techniques. Le plus coriace, je l'ai réglé avec un fichier de configuration central et des chemins relatifs dynamiques.</p>
+                        <p>Ce stage m'a confirmé que j'aime le développement web. J'en ressors avec une vraie expérience du contact avec un client, du travail en autonomie et d'une mise en ligne sur un vrai serveur.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Les compétences travaillées</span></h3>
+                        <dl class="skills">
+                            <dt>B1.1.3</dt><dd>Mettre en place et vérifier les niveaux d'habilitation associés à un service</dd>
+                            <dt>B1.3.3</dt><dd>Participer à l'évolution d'un site Web exploitant les données de l'organisation</dd>
+                            <dt>B1.4.2</dt><dd>Planifier les activités</dd>
+                        </dl>
+                    </article>
+                </div>
+
+                <div class="year-content" data-year="2" hidden>
+                    <p class="empty">Mon stage de deuxième année arrive ici dès qu'il est terminé.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJETS -->
+        <section class="panel" id="projets" aria-labelledby="projets-h">
+            <h2 id="projets-h">Projets</h2>
+            <div class="panel-body">
+                <article class="block">
+                    <h3><span>Nocturne, Les Îles Suspendues</span></h3>
+                    <p class="context">Un jeu de rôle tactique au tour par tour, dans un univers de dark fantasy. Le continent s'est brisé, ses îles flottent au-dessus du Gouffre, et quatre héros descendent affronter ce qui en remonte.</p>
+                    <video class="project-video" controls playsinline preload="metadata" poster="../assets/video/nocturne.jpg" src="../assets/video/nocturne.mp4" aria-label="Bande-annonce de Nocturne"></video>
+                    <h4>Le jeu</h4>
+                    <ul>
+                        <li>Six classes jouables, avec six sorts chacune : on compose une équipe de quatre</li>
+                        <li>Trois niveaux à débloquer, jusqu'au boss, Gorgemort</li>
+                        <li>Des points d'action pour les sorts et des points de mouvement pour se déplacer</li>
+                        <li>Initiative, ligne de vue, poussées, boucliers et invocations</li>
+                    </ul>
+                    <h4>Langages et outils</h4>
+                    <ul>
+                        <li><strong>C#</strong> : les règles de combat, l'ordre des tours, l'IA des ennemis et les contrôles, chacun dans son script</li>
+                        <li><strong>Unity 6</strong> : les trois niveaux, la lumière, les animations et l'interface. Les classes et les sorts sont des fiches de données (ScriptableObjects), faciles à équilibrer</li>
+                        <li><strong>Python</strong> : les scripts qui fabriquent les modèles 3D, les icônes des sorts et les sons</li>
+                        <li><strong>Blender</strong> : il exécute ces scripts, calcule les textures et exporte les modèles en FBX pour Unity</li>
+                    </ul>
+                    <h4>L'aide de l'IA pour les modèles 3D</h4>
+                    <p>Les personnages, les monstres et le décor ont été créés avec l'aide de Claude, une IA. Je décris ce que je veux, l'IA écrit un script Python, Blender fabrique le modèle, puis on regarde le rendu et on corrige.</p>
+                    <div class="project-shots">
+                        <figure><a href="../assets/image/nocturne_evolution.jpg" target="_blank" rel="noopener"><img src="../assets/image/nocturne_evolution.jpg" width="1800" height="1100" loading="lazy" alt="Quatre versions du Chevalier Fêlé et de l'Astromancien, du premier essai à facettes au modèle détaillé du jeu"></a><figcaption>Du premier essai à la version du jeu</figcaption></figure>
+                    </div>
+                    <ul class="tags">
+                        <li>C#</li><li>Unity 6</li><li>Python</li><li>Blender</li><li>Claude</li>
+                    </ul>
+                </article>
+
+                <article class="block">
+                    <h3><span>D.E.D.A.L.E., un agent IA pour la 3D</span></h3>
+                    <p class="context">Sur Nocturne, chaque modèle suivait les mêmes étapes : décrire, générer, regarder, corriger. D.E.D.A.L.E. en fait un agent IA. Je décris un objet, il le fabrique, se corrige et l'exporte pour mon jeu.</p>
+                    <div class="project-shots">
+                        <figure><img src="../assets/image/dedale_coffre.jpg" width="700" height="700" loading="lazy" alt="Coffre en bois entrouvert, rempli de cristaux violets"><figcaption>Coffre du Gouffre</figcaption></figure>
+                        <figure><img src="../assets/image/dedale_lanterne.jpg" width="700" height="700" loading="lazy" alt="Lampadaire en fer sur un socle en pierre, avec une flamme bleu pâle"><figcaption>Lanterne des âmes</figcaption></figure>
+                    </div>
+                    <h4>Comment il travaille</h4>
+                    <ul>
+                        <li>Il découpe l'objet en pièces simples et écrit un script Python</li>
+                        <li>Blender exécute le script et prend quatre photos du modèle</li>
+                        <li>L'agent regarde les photos et corrige ce qui ne va pas</li>
+                        <li>Un contrôle note la technique sur 100 : nombre de triangles, taille, trous, faces à l'envers</li>
+                        <li>Le modèle sort en FBX et en GLB, prêt pour Unity ou Godot</li>
+                    </ul>
+                    <h4>Comment il a été fabriqué</h4>
+                    <p>D.E.D.A.L.E. n'est pas une IA entraînée de zéro. C'est Claude, spécialisé pour la 3D avec quatre éléments, construits avec l'aide de Claude Code :</p>
+                    <ul>
+                        <li><strong>Des règles</strong> : un fichier texte qui décrit son rôle, sa méthode et ce qu'il n'a pas le droit de faire</li>
+                        <li><strong>Une boîte à outils</strong> : un script Python avec sept formes à assembler (boîte, cylindre, boule, tube…) et la gestion des couleurs</li>
+                        <li><strong>Un contrôleur</strong> : un deuxième script qui lance Blender, prend les photos, exporte le modèle et le note</li>
+                        <li><strong>Une mémoire</strong> : des fichiers où il note ses erreurs et leurs solutions, qu'il relit avant chaque modèle</li>
+                    </ul>
+                    <p>Les outils ont été testés sur le coffre et la lanterne. Le contrôleur a repéré deux pièces à l'envers sur le coffre, ce qui a permis de corriger la boîte à outils. Les deux modèles ont ensuite été importés dans Unity pour vérifier leur taille et leur orientation.</p>
+                    <p class="note">Sa limite : il fait des objets et des décors, pas encore de personnages animés.</p>
+                    <ul class="tags">
+                        <li>Python</li><li>Blender</li><li>Claude Code</li><li>Unity</li>
+                    </ul>
+                </article>
+
+                <article class="block">
+                    <h3><span>Ce portfolio</span></h3>
+                    <p class="context">Le site que tu es en train de visiter, inspiré des menus de jeux vidéo : menu animé, écrans qui se brisent, horloge et phase de lune en temps réel.</p>
+                    <ul class="tags">
+                        <li>HTML</li><li>CSS</li><li>JavaScript</li>
+                    </ul>
+                    <p class="files">Code : <a href="https://github.com/FayzhanDev/Portfolio" target="_blank" rel="noopener">github.com/FayzhanDev/Portfolio</a></p>
+                </article>
+            </div>
+        </section>
+
+        <!-- VEILLE -->
+        <section class="panel" id="veille" aria-labelledby="veille-h">
+            <h2 id="veille-h">Veille</h2>
+            <div class="panel-body">
+                <article class="block">
+                    <h3><span>L'IA générative au service du développement de jeux vidéo</span></h3>
+                    <p class="lead">Ma veille porte sur l'IA générative dans le jeu vidéo&nbsp;: comment elle change la façon dont on crée un jeu, du code jusqu'aux personnages.</p>
+                    <p>J'ai choisi ce sujet parce qu'il réunit le développement, que j'étudie en SLAM, et le jeu vidéo, qui est le métier que je vise.</p>
+                    <p class="note">Je me demande si l'IA générative est vraiment utile aux développeurs de jeux, ou si c'est surtout un effet de mode.</p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Ce que je surveille</span></h3>
+                    <ul>
+                        <li>Les assistants qui aident à écrire du code (C#, GDScript)</li>
+                        <li>Les outils d'IA ajoutés dans les moteurs comme Unity et Godot</li>
+                        <li>Les droits d'auteur sur ce que l'IA génère</li>
+                        <li>Les règles des plateformes et des concours, comme Steam</li>
+                        <li>Ce que les développeurs en pensent dans leur travail</li>
+                    </ul>
+                </article>
+
+                <article class="block">
+                    <h3><span>Mes sources</span></h3>
+                    <ul class="tags">
+                        <li><a href="https://www.gamedeveloper.com" target="_blank" rel="noopener">Game Developer</a></li>
+                        <li><a href="https://unity.com/blog" target="_blank" rel="noopener">Blog Unity</a></li>
+                        <li><a href="https://godotengine.org/blog/" target="_blank" rel="noopener">Blog Godot</a></li>
+                        <li><a href="https://80.lv" target="_blank" rel="noopener">80 Level</a></li>
+                        <li><a href="https://www.lemonde.fr/pixels/" target="_blank" rel="noopener">Pixels (Le Monde)</a></li>
+                    </ul>
+                    <h4>Comment je trie</h4>
+                    <ul>
+                        <li>Je remonte à la source officielle quand elle existe</li>
+                        <li>Je compare deux articles quand les chiffres sont différents</li>
+                        <li>Je résume avec mes mots, puis je note ce que ça change pour un développeur</li>
+                    </ul>
+                    <p class="files">Je les suis avec un lecteur de flux RSS (Feedly).</p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Les développeurs l'utilisent, mais s'en méfient</span></h3>
+                    <p>Dans l'enquête State of the Game Industry de la GDC, menée auprès de plus de 2&nbsp;300 professionnels, 40&nbsp;% utilisent l'IA générative. Pourtant, 55&nbsp;% pensent que son effet sur le jeu vidéo est négatif, et seulement 8&nbsp;% qu'il est positif. Elle sert surtout à écrire du texte, faire des recherches, prototyper et coder.</p>
+                    <p class="note">Je m'attendais à ce que les développeurs y soient plus favorables. Si j'entre dans un studio, je demanderai d'abord quelles sont ses règles sur l'IA.</p>
+                    <p class="files">Source&nbsp;: <a href="https://80.lv/articles/gdc-2026-survey-55-of-developers-consider-ai-s-impact-on-games-negative/" target="_blank" rel="noopener">80 Level</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Unity intègre l'IA dans son éditeur</span></h3>
+                    <p>Unity propose en bêta un assistant directement dans l'éditeur. Il peut répondre à des questions, préparer un plan à relire, ou agir lui-même&nbsp;: écrire des scripts et modifier une scène. Des générateurs créent aussi des textures, des sprites, des animations et des sons provisoires.</p>
+                    <p class="note">Je préfère le mode qui montre son plan avant d'agir&nbsp;: on peut refuser une modification avant qu'elle touche au projet. Unity précise que c'est au développeur de vérifier les droits sur ce qui est généré.</p>
+                    <p class="files">Source&nbsp;: <a href="https://unity.com/blog/unity-ai-how-to-get-started" target="_blank" rel="noopener">Blog Unity</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Godot limite le code écrit par IA</span></h3>
+                    <p>Godot est un moteur open source&nbsp;: tout le monde peut proposer du code. Débordée par le nombre de propositions à relire, la fondation a annoncé des règles plus strictes. Les agents autonomes et les gros morceaux de code générés sont refusés. L'IA reste tolérée pour de petites tâches, comme la complétion de code, à condition de le dire.</p>
+                    <p class="note">Je comprends leur choix. Relire du code que son auteur ne sait pas expliquer, ça prend du temps aux bénévoles.</p>
+                    <p class="files">Source&nbsp;: <a href="https://godotengine.org/article/contribution-policy-2026/" target="_blank" rel="noopener">Blog Godot</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Steam demande d'être transparent</span></h3>
+                    <p>Sur Steam, un développeur doit déclarer le contenu généré par IA que les joueurs voient ou entendent&nbsp;: images, sons, histoire, traductions. Cette information apparaît sur la page du jeu. Valve a précisé que les outils qui font seulement gagner du temps pendant le développement ne sont pas visés.</p>
+                    <p class="note">Ça me concerne&nbsp;: si je mettais Nocturne sur Steam, je devrais déclarer ses modèles 3D, faits avec l'aide de l'IA.</p>
+                    <p class="files">Source&nbsp;: <a href="https://www.gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players" target="_blank" rel="noopener">GamingOnLinux</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Clair Obscur perd deux prix</span></h3>
+                    <p>Le jeu français Clair Obscur: Expedition 33 s'est vu retirer deux récompenses aux Indie Game Awards, dont celle du jeu de l'année. Le règlement interdit l'IA générative. Le studio Sandfall Interactive a expliqué qu'elle avait servi à des textures provisoires, et que quelques-unes étaient restées par erreur dans le jeu final.</p>
+                    <p class="note">Pour mes projets, je vais noter dès le début quels fichiers viennent de l'IA. Ce sera plus simple de les remplacer ou de les déclarer.</p>
+                    <p class="files">Source&nbsp;: <a href="https://www.engadget.com/gaming/the-indie-game-awards-snatches-back-two-trophies-from-clair-obscur-over-its-use-of-generative-ai-164730842.html" target="_blank" rel="noopener">Engadget</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>À qui appartient une création faite avec l'IA&nbsp;?</span></h3>
+                    <p>Aux États-Unis, le Copyright Office estime qu'écrire un prompt ne suffit pas pour être l'auteur du résultat. Une œuvre peut être protégée si un humain y a apporté assez de création, par exemple en modifiant ou en organisant ce que l'IA a produit.</p>
+                    <p class="note">C'est la règle américaine. Je dois encore chercher ce qui s'applique en France et en Europe.</p>
+                    <p class="files">Source&nbsp;: <a href="https://www.copyright.gov/newsnet/2025/1060.html" target="_blank" rel="noopener">U.S. Copyright Office</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Valve met en pause le Steam Next Fest</span></h3>
+                    <p>Valve suspend une édition de son festival de démos sur Steam, débordé par un afflux de jeux soumis, dont beaucoup sont produits très vite avec l'IA générative. Valve recrute et prépare de nouveaux outils pour accélérer la vérification des jeux.</p>
+                    <p class="note">Pour un petit studio, c'est une mauvaise nouvelle&nbsp;: ce festival sert à se faire connaître.</p>
+                    <p class="files">Source&nbsp;: <a href="https://www.gamedeveloper.com/pc/valve-cancels-february-2027-steam-next-fest-to-make-improvements" target="_blank" rel="noopener">Game Developer</a></p>
+                </article>
+
+                <article class="block">
+                    <h3><span>Mon bilan pour l'instant</span></h3>
+                    <p>L'IA générative est déjà utilisée dans les studios et intégrée aux moteurs, donc je ne pense plus que ce soit juste un effet de mode. Par contre, il faut du temps pour relire ce qu'elle produit, vérifier les droits et le déclarer.</p>
+                    <p>Je l'ai vu sur mes modèles 3D&nbsp;: il a fallu plusieurs versions avant d'avoir un résultat correct.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- AP -->
+        <section class="panel" id="ap" aria-labelledby="ap-h">
+            <h2 id="ap-h">Ateliers professionnels</h2>
+            <div class="years" role="tablist" aria-label="Année d'AP">
+                <button type="button" role="tab" aria-selected="true" data-year="1">Année 1</button>
+                <button type="button" role="tab" aria-selected="false" data-year="2">Année 2</button>
+            </div>
+            <div class="panel-body">
+                <div class="year-content" data-year="1">
+                    <article class="block">
+                        <h3><span>Semestre 1 : la Maison des Ligues de Lorraine</span></h3>
+                        <p class="context">La Maison des Ligues de Lorraine (M2L) accueille les ligues sportives de la région et d'autres structures, et leur fournit des locaux et des services. Elle est financée par le Conseil régional de Lorraine et gérée par le Comité régional olympique et sportif de Lorraine (CROSL).</p>
+                        <p><strong>Notre mission :</strong> équiper entièrement un nouveau bâtiment en informatique.</p>
+                        <p class="note">En binôme avec Amaël Houdin.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Les étapes du projet</span></h3>
+                        <h4>Équiper l'équipe</h4>
+                        <ul>
+                            <li>On a défini les profils de postes (production et tertiaire)</li>
+                            <li>On a choisi le système et les logiciels (Windows 11 Pro)</li>
+                            <li>On a rédigé le devis</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/m2l_cahier_des_charges.pdf" target="_blank" rel="noopener">Cahier des charges</a>, <a href="../assets/preuves/m2l_cle_bootable.pdf" target="_blank" rel="noopener">Installer Windows 11 (clé bootable)</a>, <a href="https://docs.google.com/document/d/1sEqtoPk1PfoU_B4myPL2mD7Y-fOyZqUNgQV8LB1QW70/edit?tab=t.0" target="_blank" rel="noopener">Dossier de site</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/m2l_materiel.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/m2l_materiel.jpg" width="1435" height="1122" loading="lazy" alt="Tableau comparant trois ordinateurs portables avec leur configuration et leur prix"></a><figcaption>Le matériel comparé pour les postes de production</figcaption></figure>
+                            <figure><a href="../assets/image/preuves/m2l_logiciels.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/m2l_logiciels.jpg" width="1435" height="1086" loading="lazy" alt="Tableau comparant le prix, les avantages et les inconvénients de six logiciels"></a><figcaption>Et les logiciels</figcaption></figure>
+                        </div>
+
+                        <h4>Partager les documents</h4>
+                        <ul>
+                            <li>On a mis en place le partage entre le NAS, le serveur et les postes</li>
+                            <li>Chaque utilisateur a son propre compte</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/m2l_limites_poste_a_poste.pdf" target="_blank" rel="noopener">Limite du poste à poste</a>, <a href="../assets/preuves/m2l_notice_partage.pdf" target="_blank" rel="noopener">Notice</a>, <a href="../assets/preuves/m2l_poste_a_poste.pdf" target="_blank" rel="noopener">Documentation poste à poste</a>, <a href="../assets/preuves/m2l_droits.pdf" target="_blank" rel="noopener">Récapitulatif des droits</a></p>
+                        <div class="project-shots petit">
+                            <figure><a href="../assets/image/preuves/m2l_droits.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/m2l_droits.jpg" width="1435" height="334" loading="lazy" alt="Tableau des droits : le groupe basket peut lire mais pas écrire, le compte local peut lire et écrire"></a><figcaption>Les droits sur le répertoire partagé</figcaption></figure>
+                        </div>
+
+                        <h4>Installer GLPI</h4>
+                        <ul>
+                            <li>On a créé une machine virtuelle Linux</li>
+                            <li>On y a installé MariaDB et Apache2</li>
+                            <li>Puis on a déployé et configuré GLPI</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/m2l_glpi.pdf" target="_blank" rel="noopener">Documentation GLPI</a>, <a href="../assets/preuves/m2l_notice_assistance.pdf" target="_blank" rel="noopener">Notice d'assistance</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/glpi_accueil.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/glpi_accueil.jpg" width="1210" height="814" loading="lazy" alt="Accueil de GLPI avec le menu Assistance ouvert et le tableau de bord encore vide"></a><figcaption>GLPI juste après son installation</figcaption></figure>
+                        </div>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Ce que j'en retiens</span></h3>
+                        <p>Ce semestre m'a fait passer de la théorie à la pratique sur la gestion de parc et la sécurité, avec un cas concret et assez gros. En binôme, on a appris à bien se répartir le travail et à tout documenter proprement dans le dossier de site, parce que c'est lui qui permet ensuite de déployer et de maintenir l'installation.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Les compétences travaillées</span></h3>
+                        <dl class="skills">
+                            <dt>B1.1.3</dt><dd>Mettre en place et vérifier les niveaux d'habilitation associés à un service</dd>
+                            <dt>B1.2.1</dt><dd>Gérer des sauvegardes et des partages réseau sécurisés</dd>
+                            <dt>B1.3.4</dt><dd>Déployer une solution d'assistance et de gestion des incidents</dd>
+                        </dl>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Semestre 2 : une appli pour un bar à jeux</span></h3>
+                        <p class="context">Dans ce projet, je jouais le rôle de développeur junior chez SOLIDANUM, une petite ESN basée à Angers. Le client : un bar à jeux du coin, qui voulait une appli web simple. Les clients devaient pouvoir consulter les jeux et réserver une table, et les gérants gérer leur ludothèque sans être des pros de l'informatique.</p>
+                        <p><strong>Notre mission :</strong> concevoir et développer toute l'application, de l'interface à la base de données (en 3NF) jusqu'au back-end sécurisé, en planifiant bien et en gardant un historique Git propre.</p>
+                        <p class="note">En binôme, encadrés par un chef de projet et un référent technique.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Comment on s'y est pris</span></h3>
+                        <h4>L'organisation et le design</h4>
+                        <ul>
+                            <li>On a planifié, réparti les tâches et suivi l'avancement chaque jour</li>
+                            <li>On a utilisé Git pour fusionner notre code sans rien casser</li>
+                            <li>On a fait la charte graphique et les maquettes sur Canva, en pensant à l'accessibilité</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/bar_charte_graphique.pdf" target="_blank" rel="noopener">Charte graphique</a>, <a href="../assets/preuves/bar_user_stories.pdf" target="_blank" rel="noopener">Mes user stories</a>, <a href="https://gitlab.bts-malraux72.net/sts12/groupe-e" target="_blank" rel="noopener">Dépôt Git</a>, <a href="https://www.canva.com/design/DAG-lcK0Dp4/j69B-3-1Y5B8sTLn9ehzyw/edit" target="_blank" rel="noopener">Maquettes Canva</a></p>
+
+                        <h4>L'interface</h4>
+                        <ul>
+                            <li>J'ai intégré la page d'accueil (concept, horaires, tournois) et la page de présentation de SOLIDANUM</li>
+                            <li>J'ai fait une page de test pour afficher le catalogue de jeux dynamiquement</li>
+                            <li>J'ai adapté le tout aux smartphones</li>
+                        </ul>
+                        <p class="files">Fichier : <a href="https://web.bts-malraux72.net/~gaetan.demoy/bar_a_jeux-equipe_e-main/source/html/Page_d_accueil.php" target="_blank" rel="noopener">Code source front-end (HTML/CSS)</a></p>
+                        <div class="project-shots duo">
+                            <figure><a href="../assets/image/preuves/pixelbar_accueil.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/pixelbar_accueil.jpg" width="1600" height="1000" loading="lazy" alt="Page d'accueil du Pixel Bar sur ordinateur"></a><figcaption>L'accueil sur ordinateur</figcaption></figure>
+                            <figure><a href="../assets/image/preuves/pixelbar_telephone.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/pixelbar_telephone.jpg" width="780" height="1400" loading="lazy" alt="Page d'accueil du Pixel Bar sur téléphone"></a><figcaption>Et sur téléphone</figcaption></figure>
+                        </div>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/pixelbar_jeux.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/pixelbar_jeux.jpg" width="1440" height="900" loading="lazy" alt="Page de jeux du Pixel Bar, avec un carrousel, les tournois et les sessions"></a><figcaption>La page de jeux</figcaption></figure>
+                        </div>
+
+                        <h4>La base de données et le back-end</h4>
+                        <ul>
+                            <li>On a conçu le schéma de la base en 3e forme normale (3NF)</li>
+                            <li>On l'a remplie avec des données de test (noms des jeux, durées, âges minimums, stocks)</li>
+                            <li>On a codé l'affichage dynamique, les deux espaces (client et admin) et la sécurité des accès</li>
+                        </ul>
+                        <p class="files">Fichier : <a href="../assets/image/preuves/pixelbar_schema.jpg" target="_blank" rel="noopener">Schéma relationnel</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/pixelbar_schema.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/pixelbar_schema.jpg" width="1366" height="814" loading="lazy" alt="Schéma relationnel avec cinq tables : Jeux, Jeux_Favoris, utilisateur, Participe et Tournois"></a><figcaption>Le schéma relationnel de la base</figcaption></figure>
+                        </div>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Ce que j'en retiens</span></h3>
+                        <p>Ce projet m'a donné un bon aperçu de la vie en ESN. Au début, on a galéré avec les conflits Git et les scripts d'export CSV, qu'on a fini par régler avec le référent technique. Au final, on a livré une appli validée par le service qualité.</p>
+                        <p>J'en ressors plus rigoureux, plus à l'aise pour expliquer des choix techniques, et plus attentif à ce dont l'utilisateur a vraiment besoin.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Les compétences travaillées</span></h3>
+                        <dl class="skills">
+                            <dt>B1.1.1</dt><dd>Gérer le cycle de vie des versions de l'application (Git)</dd>
+                            <dt>B1.2.3</dt><dd>Concevoir et modéliser une base de données relationnelle optimisée</dd>
+                            <dt>B1.3.1</dt><dd>Développer une interface utilisateur responsive et accessible</dd>
+                            <dt>B1.4.2</dt><dd>Automatiser l'affichage dynamique des données et sécuriser les profils d'accès</dd>
+                        </dl>
+                    </article>
+                </div>
+
+                <div class="year-content" data-year="2" hidden>
+                    <article class="block">
+                        <h3><span>AgroLeague : relier agriculteurs et conseillers</span></h3>
+                        <p class="context">AgroLeague est une plateforme web et mobile pour les agriculteurs et leurs conseillers. Elle doit proposer un forum, un agenda, une messagerie et un marketplace.</p>
+                        <p><strong>Notre mission :</strong> partir d'une interview du client, choisir les fonctionnalités, puis développer l'application.</p>
+                        <p class="note">En binôme avec Vincent DESPRES. Le projet est toujours en cours.</p>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Où on en est</span></h3>
+                        <h4>Le besoin et l'organisation</h4>
+                        <ul>
+                            <li>On a tiré les user stories de l'interview</li>
+                            <li>On les a classées par priorité : haut, normal ou bas</li>
+                        </ul>
+                        <p class="files">Fichier : <a href="../assets/preuves/agro_backlog.pdf" target="_blank" rel="noopener">Backlog priorisé</a></p>
+
+                        <h4>L'architecture et la base de données</h4>
+                        <ul>
+                            <li>Le front et le back sont en Symfony et partagent la même base PostgreSQL</li>
+                            <li>Une deuxième version est prévue, avec une API Node.js entre les applications et la base</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/agro_documentation_technique.pdf" target="_blank" rel="noopener">Documentation technique</a>, <a href="../assets/preuves/agro_schema_donnees.pdf" target="_blank" rel="noopener">Schéma de données</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/agro_architecture.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/agro_architecture.jpg" width="1358" height="829" loading="lazy" alt="Schéma de l'architecture V1 avec les clients Symfony et mobile, la base PostgreSQL et la base SQLite locale"></a><figcaption>L'architecture de la première version</figcaption></figure>
+                            <figure><a href="../assets/image/preuves/agro_tables.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/agro_tables.jpg" width="1454" height="799" loading="lazy" alt="Schéma des huit tables et de leurs relations"></a><figcaption>Les tables utilisées par le front</figcaption></figure>
+                        </div>
+
+                        <h4>Le front Symfony</h4>
+                        <ul>
+                            <li>Accueil, inscription, profil et notifications, avec Twig et Bootstrap</li>
+                            <li>Connexion avec l'e-mail ou le téléphone</li>
+                            <li>Mots de passe hachés, jeton CSRF et pages réservées aux utilisateurs connectés</li>
+                            <li>Le forum et l'agenda ne sont pas encore faits</li>
+                        </ul>
+                        <p class="files">Fichiers : <a href="../assets/preuves/agro_fiche_notifications.pdf" target="_blank" rel="noopener">Ma fiche pour l’oral (notifications, US34)</a>, <a href="../assets/preuves/agro_charte_graphique.pdf" target="_blank" rel="noopener">Charte graphique</a></p>
+                        <div class="project-shots">
+                            <figure><a href="../assets/image/preuves/agro_fonctionnalites.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/agro_fonctionnalites.jpg" width="1585" height="1386" loading="lazy" alt="Tableau des fonctionnalités du front avec leur route, leur contrôleur et leur template"></a><figcaption>Les pages du front, avec leur route et leur contrôleur</figcaption></figure>
+                            <figure><a href="../assets/image/preuves/agro_charte.jpg" target="_blank" rel="noopener"><img src="../assets/image/preuves/agro_charte.jpg" width="1600" height="900" loading="lazy" alt="Charte graphique d'AgroLeague avec le logo, les couleurs, les boutons et les icônes"></a><figcaption>La charte graphique</figcaption></figure>
+                        </div>
+                    </article>
+
+                    <article class="block">
+                        <h3><span>Les compétences travaillées</span></h3>
+                        <dl class="skills">
+                            <dt>B1.1.3</dt><dd>Mettre en place et vérifier les niveaux d'habilitation associés à un service</dd>
+                            <dt>B1.3.3</dt><dd>Participer à l'évolution d'un site Web exploitant les données de l'organisation</dd>
+                            <dt>B1.4.1</dt><dd>Analyser les objectifs et les modalités d'organisation d'un projet</dd>
+                        </dl>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPETENCES : tableau E5 puis preuves par compétence -->
+        <section class="panel" id="competences" aria-labelledby="competences-h">
+            <h2 id="competences-h">Compétences</h2>
+            <div class="panel-body">
+                <article class="block">
+                    <h3><span>Mon tableau de synthèse</span></h3>
+                    <div class="project-shots">
+                        <figure><a href="../assets/image/Tableau de synthèse Épreuve E5.pdf" target="_blank" rel="noopener"><img src="../assets/image/preuves/tableau_e5.jpg" width="2097" height="2878" loading="lazy" alt="Tableau de synthèse de l'épreuve E5, avec mes réalisations et les compétences associées"></a><figcaption>Clique sur le tableau pour ouvrir le PDF</figcaption></figure>
+                    </div>
+                </article>
+                <article class="block">
+                    <h3><span>Gérer le patrimoine informatique</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.1.1</dt><dd><strong>Recenser et identifier les ressources numériques</strong>
+                            <p>On a listé les postes à prévoir et comparé trois gammes de PC avec leur prix. Pour AgroLeague, on a listé les données à stocker.</p>
+                            <ul>
+                                <li>M2L, matériel et logiciels : <a href="../assets/preuves/m2l_cahier_des_charges.pdf" target="_blank" rel="noopener">Cahier des charges</a></li>
+                                <li>AgroLeague, données : <a href="../assets/preuves/agro_schema_donnees.pdf" target="_blank" rel="noopener">Schéma de données</a>, <a href="../assets/preuves/agro_documentation_technique.pdf" target="_blank" rel="noopener">Documentation technique</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.1.2</dt><dd><strong>Exploiter des référentiels, normes et standards adoptés par le prestataire informatique</strong>
+                            <p>L'architecture est décrite avec des schémas PlantUML, pour que le front et le back partent sur la même base.</p>
+                            <ul>
+                                <li>AgroLeague, architecture : <a href="../assets/preuves/agro_documentation_technique.pdf" target="_blank" rel="noopener">Documentation technique</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.1.3</dt><dd><strong>Mettre en place et vérifier les niveaux d'habilitation associés à un service</strong>
+                            <p>Chacun n'accède qu'à ce qui le concerne : le groupe basket peut lire mais pas écrire, et l'espace du gérant demande une connexion.</p>
+                            <ul>
+                                <li>M2L, partage des documents : <a href="../assets/preuves/m2l_droits.pdf" target="_blank" rel="noopener">Récapitulatif des droits</a>, <a href="../assets/preuves/m2l_notice_partage.pdf" target="_blank" rel="noopener">Notice du répertoire</a></li>
+                                <li>Stage, connexion sécurisée : <a href="../assets/image/preuves/yayla_blocage.jpg" target="_blank" rel="noopener">Blocage après 5 essais</a></li>
+                                <li>AgroLeague, connexion et accès : <a href="../assets/preuves/agro_fiche_notifications.pdf" target="_blank" rel="noopener">Fiche du front Symfony</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+                <article class="block">
+                    <h3><span>Répondre aux incidents et aux demandes d'assistance et d'évolution</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.2.2</dt><dd><strong>Traiter des demandes concernant les services réseau et système, applicatifs</strong>
+                            <p>On a préparé l'installation de Windows 11 et mis en place GLPI, qui sert à déclarer un problème et à suivre les tickets.</p>
+                            <ul>
+                                <li>M2L, Windows 11 : <a href="../assets/preuves/m2l_cle_bootable.pdf" target="_blank" rel="noopener">Installer Windows 11</a></li>
+                                <li>M2L, GLPI : <a href="../assets/preuves/m2l_glpi.pdf" target="_blank" rel="noopener">Documentation GLPI</a>, <a href="../assets/image/preuves/glpi_accueil.jpg" target="_blank" rel="noopener">Capture de GLPI</a></li>
+                                <li>AgroLeague, front : <a href="../assets/preuves/agro_fiche_notifications.pdf" target="_blank" rel="noopener">Fiche du front Symfony</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.2.3</dt><dd><strong>Traiter des demandes concernant les applications</strong>
+                            <p>On a transformé les demandes du client en user stories, puis on les a classées par priorité.</p>
+                            <ul>
+                                <li>AgroLeague, analyse du besoin : <a href="../assets/preuves/agro_backlog.pdf" target="_blank" rel="noopener">Backlog priorisé</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+                <article class="block">
+                    <h3><span>Développer la présence en ligne de l'organisation</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.3.1</dt><dd><strong>Participer à la valorisation de l'image de l'organisation sur les médias numériques en tenant compte du cadre juridique et des enjeux économiques</strong>
+                            <p>On a choisi les couleurs, les polices et le logo pour que chaque site ait sa propre identité.</p>
+                            <ul>
+                                <li>Bar à jeux : <a href="../assets/preuves/bar_charte_graphique.pdf" target="_blank" rel="noopener">Charte graphique</a></li>
+                                <li>AgroLeague : <a href="../assets/preuves/agro_charte_graphique.pdf" target="_blank" rel="noopener">Charte graphique</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.3.3</dt><dd><strong>Participer à l'évolution d'un site Web exploitant les données de l'organisation</strong>
+                            <p>Ces sites affichent ce qu'il y a dans la base. Pendant mon stage, quand le gérant modifie un produit, la page change toute seule.</p>
+                            <ul>
+                                <li>Stage, site vitrine : <a href="../assets/image/preuves/yayla_ordinateur.jpg" target="_blank" rel="noopener">Sur ordinateur</a>, <a href="../assets/image/preuves/yayla_telephone.jpg" target="_blank" rel="noopener">Sur téléphone</a></li>
+                                <li>Stage, espace du gérant : <a href="../assets/image/preuves/yayla_admin.jpg" target="_blank" rel="noopener">Liste des produits</a>, <a href="../assets/image/preuves/yayla_modifier.jpg" target="_blank" rel="noopener">Modifier un produit</a></li>
+                                <li>Bar à jeux : <a href="../assets/image/preuves/pixelbar_accueil.jpg" target="_blank" rel="noopener">Page d'accueil</a>, <a href="../assets/image/preuves/pixelbar_telephone.jpg" target="_blank" rel="noopener">Sur téléphone</a>, <a href="../assets/image/preuves/pixelbar_jeux.jpg" target="_blank" rel="noopener">Page de jeux</a>, <a href="../assets/image/preuves/pixelbar_schema.jpg" target="_blank" rel="noopener">Schéma relationnel</a></li>
+                                <li>AgroLeague : <a href="../assets/preuves/agro_fiche_notifications.pdf" target="_blank" rel="noopener">Fiche du front Symfony</a>, <a href="../assets/preuves/agro_schema_donnees.pdf" target="_blank" rel="noopener">Schéma de données</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+                <article class="block">
+                    <h3><span>Travailler en mode projet</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.4.1</dt><dd><strong>Analyser les objectifs et les modalités d'organisation d'un projet</strong>
+                            <p>Avant de coder, on écrit ce que l'utilisateur doit pouvoir faire. Mes user stories ont aussi des critères à respecter.</p>
+                            <ul>
+                                <li>Bar à jeux : <a href="../assets/preuves/bar_user_stories.pdf" target="_blank" rel="noopener">Mes user stories</a></li>
+                                <li>AgroLeague : <a href="../assets/preuves/agro_backlog.pdf" target="_blank" rel="noopener">Backlog priorisé</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.4.2</dt><dd><strong>Planifier les activités</strong>
+                            <p>Mes user stories sont découpées en tâches techniques. Dans le backlog, la priorité dit par quoi commencer.</p>
+                            <ul>
+                                <li>Bar à jeux : <a href="../assets/preuves/bar_user_stories.pdf" target="_blank" rel="noopener">Mes user stories</a></li>
+                                <li>AgroLeague : <a href="../assets/preuves/agro_backlog.pdf" target="_blank" rel="noopener">Backlog priorisé</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+                <article class="block">
+                    <h3><span>Mettre à disposition des utilisateurs un service informatique</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.5.2</dt><dd><strong>Déployer un service</strong>
+                            <p>GLPI tourne sur une machine virtuelle Linux, et le site du bar à jeux est en ligne sur le serveur du BTS.</p>
+                            <ul>
+                                <li>M2L, GLPI : <a href="../assets/image/preuves/glpi_accueil.jpg" target="_blank" rel="noopener">Capture de GLPI</a></li>
+                                <li>Bar à jeux : <a href="https://web.bts-malraux72.net/~gaetan.demoy/bar_a_jeux-equipe_e-main/source/html/Page_d_accueil.php" target="_blank" rel="noopener">Le site en ligne</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.5.3</dt><dd><strong>Accompagner les utilisateurs dans la mise en place d'un service</strong>
+                            <p>Les notices montrent chaque étape, pour quelqu'un qui n'est pas à l'aise avec l'informatique.</p>
+                            <ul>
+                                <li>M2L, notices : <a href="../assets/preuves/m2l_cle_bootable.pdf" target="_blank" rel="noopener">Installer Windows 11</a>, <a href="../assets/preuves/m2l_notice_assistance.pdf" target="_blank" rel="noopener">Notice d'assistance</a>, <a href="../assets/preuves/m2l_notice_partage.pdf" target="_blank" rel="noopener">Notice du répertoire</a>, <a href="../assets/preuves/m2l_glpi.pdf" target="_blank" rel="noopener">Documentation GLPI</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+                <article class="block">
+                    <h3><span>Organiser son développement professionnel</span></h3>
+                    <dl class="skills preuves">
+                        <dt>B1.6.1</dt><dd><strong>Mettre en place son environnement d'apprentissage personnel</strong>
+                            <p>J'ai appris Bootstrap en cours, puis je m'en suis servi pour adapter mes sites au téléphone.</p>
+                            <ul>
+                                <li>Bootstrap, utilisé en stage et sur AgroLeague : <a href="../assets/image/preuves/yayla_ordinateur.jpg" target="_blank" rel="noopener">Sur ordinateur</a>, <a href="../assets/image/preuves/yayla_telephone.jpg" target="_blank" rel="noopener">Sur téléphone</a>, <a href="../assets/preuves/agro_fiche_notifications.pdf" target="_blank" rel="noopener">Fiche du front Symfony</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.6.2</dt><dd><strong>Mettre en œuvre des outils et stratégies de veille informationnelle</strong>
+                            <p>Je lis des articles sur le sujet, je cite mes sources et je note ce que j'en pense.</p>
+                            <ul>
+                                <li>L'IA générative dans le jeu vidéo, à lire dans la page Veille</li>
+                            </ul>
+                        </dd>
+                        <dt>B1.6.3</dt><dd><strong>Gérer son identité professionnelle</strong>
+                            <p>Mon portfolio, mon GitHub et mon LinkedIn montrent ce que je sais faire.</p>
+                            <ul>
+                                <li>Ce portfolio et mes profils : <a href="https://fr.linkedin.com/in/gaetan-demoy-8954bb392" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/FayzhanDev" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </dd>
+                        <dt>B1.6.4</dt><dd><strong>Développer son projet professionnel</strong>
+                            <p>Je veux travailler dans le jeu vidéo, et je développe Nocturne pour m'y préparer.</p>
+                            <ul>
+                                <li>Mon projet : développeur de jeux vidéo : <a href="../assets/image/CV professionnel gris simple.pdf" target="_blank" rel="noopener">Mon CV</a></li>
+                            </ul>
+                        </dd>
+                    </dl>
+                </article>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="panel panel-contact" id="contact" aria-labelledby="contact-h">
+            <h2 id="contact-h">Contact</h2>
+            <div class="panel-body">
+                <ul class="contact-list">
+                    <li><a href="https://fr.linkedin.com/in/gaetan-demoy-8954bb392" target="_blank" rel="noopener"><span>LinkedIn</span><em>gaetan-demoy</em></a></li>
+                    <li><a href="https://github.com/FayzhanDev" target="_blank" rel="noopener"><span>GitHub</span><em>FayzhanDev</em></a></li>
+                    <li><a href="mailto:gaetan.demoy@bts-malraux.net"><span>Mail</span><em>gaetan.demoy@bts-malraux.net</em></a></li>
+                    <li><a href="tel:+33652277653"><span>Téléphone</span><em>06 52 27 76 53</em></a></li>
+                </ul>
+            </div>
+        </section>
+
+        <button class="back" id="back" type="button">Retour <span class="key">Échap</span></button>
+    </main>
+
+    <!-- Transition : le regard dans la banderole déchirée, puis le bris -->
+    <div class="shatter" id="shatter" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
